@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zoki Reset - Interaktivni Protokol</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF8;
+            color: #4B4B4B;
+        }
+        .sidebar-link {
+            transition: all 0.2s ease-in-out;
+        }
+        .sidebar-link.active, .sidebar-link:hover {
+            background-color: #EAE3D9;
+            color: #382E1E;
+            transform: translateX(4px);
+        }
+        .content-section { display: none; }
+        .content-section.active { display: block; }
+        .modal-overlay { transition: opacity 0.3s ease; }
+        .modal-content { transition: transform 0.3s ease; }
+        .chart-container {
+            position: relative; width: 100%; max-width: 600px;
+            margin-left: auto; margin-right: auto; height: 300px; max-height: 400px;
+        }
+        @media (min-width: 768px) { .chart-container { height: 350px; } }
+        .checklist-item input:checked + label span:first-child { background-color: #22c55e; border-color: #22c55e; }
+        .checklist-item input:checked + label span:first-child svg { display: block; }
+        .checklist-item input:checked + label span:last-child { text-decoration: line-through; color: #9ca3af; }
+        #ikigaiCanvas { cursor: pointer; }
+        .spinner { border: 4px solid rgba(0,0,0,.1); width: 36px; height: 36px; border-radius: 50%; border-left-color: #0d9488; animation: spin 1s ease infinite; }
+        @keyframes spin { 0%{transform:rotate(0)} 100%{transform:rotate(360deg)} }
+    
+        .btn-anim{ transition: transform .12s ease, box-shadow .12s ease }
+        .btn-anim:hover{ transform: translateY(-1px); box-shadow: 0 10px 24px rgba(0,0,0,.28) }
+    </style>
+
+    <style>
+      :root{
+        --bg:#0b0b0d; --muted:#121216; --card:#0f0f13; --text:#e8e8ee; --sub:#b2b2bb; --brand:#7c3aed;
+        --ok:#22c55e; --warn:#f59e0b; --danger:#ef4444; --stroke:#1c1c22;
+      }
+      @media (prefers-color-scheme: light){
+        :root{ --bg:#f7f7fb; --muted:#f0f0f6; --card:#ffffff; --text:#0b0b0d; --sub:#34343c; --stroke:#e8e8ee; }
+      }
+      body { background: var(--bg); color: var(--text); }
+      .card-like { background: var(--card); border:1px solid var(--stroke); border-radius: 12px; }
+      .bg-white { background-color: var(--card) !important; }
+      .border-gray-200 { border-color: var(--stroke) !important; }
+      .text-[#382E1E], .text-teal-700 { color: var(--text) !important; }
+      .text-gray-600 { color: var(--sub) !important; }
+      .bg-gray-200 { background: var(--muted) !important; color: var(--text) !important; }
+      .hover\:bg-gray-300:hover { background: var(--stroke) !important; }
+      .bg-teal-600 { background: var(--brand) !important; }
+      .hover\:bg-teal-700:hover { filter: brightness(1.1); }
+      .bg-[#F4EFE7] { background: linear-gradient(to bottom, var(--bg), rgba(11,11,13,.6)) !important; }
+      .rounded-xl { border-radius: 16px !important; }
+      .shadow-sm { box-shadow: 0 10px 30px rgba(0,0,0,.35) !important; }
+    
+        .btn-anim{ transition: transform .12s ease, box-shadow .12s ease }
+        .btn-anim:hover{ transform: translateY(-1px); box-shadow: 0 10px 24px rgba(0,0,0,.28) }
+    </style>
+
+</head>
+<body class="flex min-h-screen">
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-16 md:w-64 bg-[#F4EFE7] p-2 md:p-4 flex-shrink-0">
+        <div class="sticky top-4">
+            <h1 class="text-xl md:text-2xl font-bold text-[#382E1E] mb-8 hidden md:block">Zoki Reset</h1>
+            <nav class="flex flex-col space-y-2">
+                <a href="index.html" class="sidebar-link flex items-center p-3 rounded-lg">
+                    <span class="text-2xl">🏠</span><span class="ml-4 hidden md:inline">Početna (landing)</span>
+                </a>
+                <a href="#pocetna" class="sidebar-link active flex items-center p-3 rounded-lg">
+                    <span class="text-2xl">📋</span><span class="ml-4 hidden md:inline">Protokol</span>
+                </a>
+                <a href="#faza1" class="sidebar-link flex items-center p-3 rounded-lg">
+                    <span class="text-2xl">🛡️</span><span class="ml-4 hidden md:inline">Faza 1: Stabilizacija</span>
+                </a>
+                <a href="#faza2" class="sidebar-link flex items-center p-3 rounded-lg">
+                    <span class="text-2xl">🧠</span><span class="ml-4 hidden md:inline">Faza 2: Razvoj</span>
+                </a>
+                <a href="#faza3" class="sidebar-link flex items-center p-3 rounded-lg">
+                    <span class="text-2xl">🦋</span><span class="ml-4 hidden md:inline">Faza 3: Transformacija</span>
+                </a>
+                <a href="#resursi" class="sidebar-link flex items-center p-3 rounded-lg">
+                    <span class="text-2xl">📚</span><span class="ml-4 hidden md:inline">Resursi</span>
+                </a>
+            </nav>
+            <div class="mt-6 space-y-2 hidden md:block">
+                <button id="setKeyBtn" class="w-full bg-teal-600 text-white font-semibold py-2 rounded-lg hover:bg-teal-700">🔑 API ključ</button>
+                <p class="text-xs text-gray-500">Tip: ključ se čuva lokalno u tvom browseru.</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8">
+
+        <!-- Section: Početna -->
+        <section id="pocetna" class="content-section active">
+            <h2 class="text-3xl font-bold mb-4 text-[#382E1E]">Protokol za Novi Život</h2>
+            <p class="mb-6 max-w-3xl text-lg">Dobrodošli u Zoki Reset. Ovo nije kurs koji se pasivno posmatra. Ovo je interaktivni priručnik za akciju. Sistem koji se primenjuje. Svaki dan je nova prilika za promenu, a ovaj alat je tu da vas vodi, korak po korak, kroz put transformacije.</p>
+            
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 mb-6">
+                <h3 class="text-2xl font-bold mb-4 text-[#382E1E]">O Zokiju: Putovanje Transformacije i Inspiracije</h3>
+                <p class="mb-4">Dobrodošli u svet Zokija, čoveka čiji je život svedočanstvo neverovatne transformacije, otpornosti i posvećenosti pomaganju drugima. Njegova priča nije samo inspirativna, već i duboko utemeljena u ličnom iskustvu, naučnim principima i praktičnim alatima za prevazilaženje izazova zavisnosti i izgradnju ispunjenog života.</p>
+
+                <h4 class="text-xl font-bold mt-6 mb-2 text-teal-700">Od Tame do Svetlosti: Lična Priča</h4>
+                <p class="mb-4">Zokijev put je započeo u senci kriminala i zavisnosti, okružen borbama koje su mnogima nepremostive. Međutim, kroz duboku unutrašnju promenu i neprestanu posvećenost, Zoki je uspeo da preokrene svoj život. Njegova transformacija nije bila samo odustajanje od starih navika, već aktivna izgradnja novog identiteta – identiteta terapeuta i uspešnog poslovnog čoveka. Ovo putovanje od zavisnosti do slobode, od haosa do strukture, čini ga jedinstvenim vodičem za sve koji se bore sa sličnim izazovima.</p>
+
+                <h4 class="text-xl font-bold mt-6 mb-2 text-teal-700">Filozofija Zoki Reset: Put ka Novom Životu</h4>
+                <p class="mb-4">Zokijeva filozofija, oličena u konceptu "Zoki Reset: Plan za novi život", temelji se na dubokom razumevanju ljudske psihe i moći strukture. On veruje da je ključ za mentalno zdravlje i produktivnost, posebno za one koji se bore sa zavisnošću ili ADHD-om, u usvajanju discipline i kreiranju smislenih rutina. Njegov pristup nije samo teorijski, već je prožet praktičnim strategijama koje su mu pomogle da preoblikuje sopstveni život.</p>
+
+                <h4 class="text-xl font-bold mt-6 mb-2 text-teal-700">Stubovi Zokijeve Filozofije:</h4>
+                <ul class="list-disc pl-5 space-y-2 mb-4">
+                    <li><strong>Moć Strukture i Rutina:</strong> Zoki naglašava da su jutarnje i večernje rutine, kao i detaljan raspored Dopamin Reset programa, temelj za smanjenje stresa, prevazilaženje preopterećenosti izborom i postepenu promenu navika. Kroz doslednost u ovim rutinama, pojedinci mogu povratiti kontrolu nad svojim životom i izgraditi stabilnost.</li>
+                    <li><strong>Mentalne Strategije i Samopomoć:</strong> Njegova filozofija obuhvata razvoj "growth mindset-a" (načina razmišljanja usmerenog na rast), postavljanje ciljeva zasnovanih na identitetu i primenu principa "1% promena" – malih, ali doslednih poboljšanja koja vode ka velikim rezultatima. Samorefleksija i redovna samoprocena su ključni za kontinuirani napredak.</li>
+                    <li><strong>Kognitivno-Bihejvioralne Tehnike (KBT):</strong> Zoki koristi KBT alate za prepoznavanje i preoblikovanje automatskih negativnih misli. Kroz vežbe poput razdvajanja osećanja od činjenica, provere realnosti, preoblikovanja pitanja i negovanja zahvalnosti, pojedinci uče da prepoznaju okidače i razviju zdravije obrasce razmišljanja. Poseban akcenat je na "faktološkom razmišljanju" – fokusiranju na objektivne činjenice, razbijanju crno-belog razmišljanja i prepoznavanju dramatizacije, što je ključno u borbi protiv zavisnosti.</li>
+                    <li><strong>Holistički Pristup Oporavku:</strong> Zokijev pristup je sveobuhvatan, uključujući NLP tehnike, fizičku aktivnost, kvalitetan san, efikasno upravljanje vremenom, negovanje socijalnih veza i kreativnosti, kao i svesno upravljanje digitalnim distrakcijama. On podstiče prihvatanje granica i realnih očekivanja, verujući da je oporavak putovanje koje zahteva doslednost, samosvest i stalne kognitivne promene.</li>
+                </ul>
+
+                <h4 class="text-xl font-bold mt-6 mb-2 text-teal-700">Zokijeva Misija:</h4>
+                <p>Kroz svoj rad, Zoki teži da osnaži pojedince da preuzmu odgovornost za sopstveni život, da transformišu izazove u prilike za rast i da izgrade budućnost ispunjenu svrhom i ispunjenjem. Njegova priča i filozofija služe kao svetionik nade, pokazujući da je put ka novom životu moguć, uz pravu podršku, alate i nezaustavljivu volju za promenom.</p>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                <h3 class="text-2xl font-bold mb-2 text-teal-700">Provera Stanja: Gde Ste Sada?</h3>
+                <p class="mb-4">Pre nego što krenemo, važno je da budemo brutalno iskreni o tome gde se nalazimo. Ovaj dijagnostički kviz nije test. Nema tačnih i netačnih odgovora. Ovo je ogledalo. Odgovorite iskreno. Ovo je vaša polazna tačka.</p>
+                <button id="startQuizBtn" class="bg-teal-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-teal-700 transition btn-anim">Započni Dijagnostiku</button>
+            </div>
+        </section>
+
+        <!-- Section: Faza 1 -->
+        <section id="faza1" class="content-section">
+            <h2 class="text-3xl font-bold mb-1 text-[#382E1E]">Faza 1: Stabilizacija (Dani 1-90)</h2>
+            <p class="mb-6 text-lg">Cilj ove faze je preživeti, uspostaviti red u haosu i izgraditi temelje. Ovo je rov. Fokus je na akciji, ne na razmišljanju.</p>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                    <div class="flex flex-wrap justify-between items-center mb-4">
+                        <h3 class="text-2xl font-bold text-teal-700">Dnevni Borbeni Plan</h3>
+                        <button id="showPlanGeneratorBtn" class="bg-teal-100 text-teal-800 font-semibold py-2 px-4 rounded-lg hover:bg-teal-200 transition text-sm">✨ Personalizuj Plan</button>
+                    </div>
+                    <p class="mb-4">Ovo je vaša dnevna čeklista. Ne pregovarajte sa svojim mozgom. Samo izvršavajte naređenja. Svaka označena stavka je dobijena bitka.</p>
+                    <div id="checklist" class="space-y-3">
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                    <h3 class="text-2xl font-bold mb-4 text-red-700">SOS Protokol za Krizu</h3>
+                    <p class="mb-4">Kada talas naiđe, ne razmišljajte. Aktivirajte protokol. Odmah.</p>
+                    <button id="sosBtn" class="w-full bg-red-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-red-700 transition text-xl">🚨 AKTIVIRAJ SOS 🚨</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Faza 2 -->
+        <section id="faza2" class="content-section">
+            <h2 class="text-3xl font-bold mb-1 text-[#382E1E]">Faza 2: Razvoj (Meseci 3-18)</h2>
+            <p class="mb-6 text-lg">Sada kada ste stabilni, vreme je da razumete neprijatelja i sebe. U ovoj fazi prelazimo sa preživljavanja na svesnu promenu obrazaca.</p>
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                    <h3 class="text-2xl font-bold mb-4 text-teal-700">Davaoci i Kradljivci Energije</h3>
+                    <p class="mb-4">Ovaj grafikon vizuelno predstavlja opštu razliku između aktivnosti koje vas pune i onih koje vas crpe.</p>
+                    <div class="chart-container">
+                        <canvas id="energyChart"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                    <h3 class="text-2xl font-bold mb-4 text-teal-700">Oura trend (poslednjih 7 dana)</h3>
+                    <div class="chart-container">
+                        <canvas id="ouraTrend"></canvas>
+                    </div>
+                    <div class="mt-4 flex gap-3">
+                        <button id="ouraExportBtn" class="bg-gray-200 text-gray-800 font-bold py-2 px-4 rounded-lg hover:bg-gray-300">Izvezi Oura (JSON)</button>
+                        <label class="bg-gray-200 text-gray-800 font-bold py-2 px-4 rounded-lg hover:bg-gray-300 cursor-pointer">
+                            Uvezi Oura (JSON)
+                            <input id="ouraImportInput" type="file" accept="application/json" class="hidden">
+                        </label>
+                    </div>
+                </div>
+                 <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                    <h3 class="text-2xl font-bold mb-4 text-teal-700">✨ AI Analiza Dana</h3>
+                    <p class="mb-4">Opišite svoj dan: šta ste radili, kako ste se osećali. Budite iskreni. AI će vam pomoći da uočite lične obrasce koje možda ne vidite.</p>
+                    <textarea id="dayJournalInput" class="w-full h-32 p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500" placeholder="Danas sam se probudio umoran. Preskočio sam trening i..."></textarea>
+                    <button id="analyzeDayBtn" class="mt-4 w-full bg-teal-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-teal-700 transition">Analiziraj Moj Dan</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Faza 3 -->
+        <section id="faza3" class="content-section">
+            <h2 class="text-3xl font-bold mb-1 text-[#382E1E]">Faza 3: Transformacija (18+ meseci)</h2>
+            <p class="mb-6 text-lg">Od učenika postajete učitelj. Od žrtve postajete primer. Ovde vaša borba dobija svrhu i postaje vaša najveća snaga.</p>
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                <h3 class="text-2xl font-bold mb-4 text-teal-700">Pronađi Svoju Svrhu: Interaktivni IKIGAI</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center mb-8">
+                    <div id="ikigaiContainer" class="w-full max-w-md mx-auto aspect-square">
+                        <canvas id="ikigaiCanvas"></canvas>
+                    </div>
+                    <div id="ikigaiInfo" class="p-4 bg-gray-50 rounded-lg min-h-[200px]">
+                        <h4 id="ikigaiTitle" class="font-bold text-xl mb-2 text-teal-800">IKIGAI</h4>
+                        <p id="ikigaiDescription">Pređite mišem preko preseka krugova da biste otkrili značenje strasti, misije, profesije i poziva. U centru svega nalazi se vaš IKIGAI - vaša svrha.</p>
+                    </div>
+                </div>
+                
+                <div class="border-t pt-6">
+                    <h3 class="text-2xl font-bold mb-4 text-teal-700">✨ Pokreni Svoju IKIGAI Analizu</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input type="text" id="ikigaiLoves" placeholder="Šta volite da radite?" class="p-2 border rounded-lg">
+                        <input type="text" id="ikigaiGoodAt" placeholder="U čemu ste dobri?" class="p-2 border rounded-lg">
+                        <input type="text" id="ikigaiWorldNeeds" placeholder="Šta mislite da je svetu potrebno?" class="p-2 border rounded-lg">
+                        <input type="text" id="ikigaiPaidFor" placeholder="Za šta bi neko mogao da vas plati?" class="p-2 border rounded-lg">
+                    </div>
+                    <button id="findIkigaiBtn" class="mt-4 w-full bg-teal-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-teal-700 transition">Generiši Ideje</button>
+                    <div id="ikigaiResults" class="mt-6 hidden space-y-4"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Resursi -->
+        <section id="resursi" class="content-section">
+            <h2 class="text-3xl font-bold mb-4 text-[#382E1E]">Resursi za Preuzimanje</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white p-4 rounded-lg shadow-sm border flex items-center justify-between">
+                    <div>
+                        <h4 class="font-bold text-lg">Ugovor sa Sobom</h4>
+                        <p class="text-sm text-gray-600">Odštampajte, popunite i potpišite.</p>
+                    </div>
+                    <a href="assets/ugovor-sa-sobom.pdf" class="bg-gray-200 text-gray-800 font-bold py-2 px-4 rounded-lg hover:bg-gray-300" download>Preuzmi</a>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm border flex items-center justify-between">
+                    <div>
+                        <h4 class="font-bold text-lg">Dopamin Detoks Poster</h4>
+                        <p class="text-sm text-gray-600">Zalepite na vidno mesto.</p>
+                    </div>
+                    <a href="assets/dopamin-detoks-poster.pdf" class="bg-gray-200 text-gray-800 font-bold py-2 px-4 rounded-lg hover:bg-gray-300" download>Preuzmi</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modals -->
+    <div id="quizModal" class="modal-overlay fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden opacity-0 z-50">
+        <div class="modal-content bg-white w-full max-w-2xl rounded-xl shadow-2xl p-6 transform scale-95">
+            <h2 id="quizQuestion" class="text-2xl font-bold mb-6 text-center"></h2>
+            <div id="quizAnswers" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            <div id="quizRationale" class="mt-6 p-4 bg-gray-100 rounded-lg text-center hidden"></div>
+            <p id="quizHint" class="text-center mt-4 text-sm text-gray-500"></p>
+            <div class="flex justify-between mt-6">
+                <button data-close-modal class="bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-lg hover:bg-gray-400">Zatvori</button>
+                <button id="nextQuestionBtn" class="bg-teal-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-teal-700 hidden">Sledeće Pitanje</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="sosModal" class="modal-overlay fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 hidden opacity-0 z-50">
+        <div class="modal-content bg-red-50 w-full max-w-lg rounded-xl shadow-2xl p-8 text-center border-4 border-red-500 transform scale-95">
+            <h2 class="text-3xl font-bold mb-4 text-red-800">SOS PROTOKOL AKTIVIRAN</h2>
+            <div class="text-left space-y-4 text-lg">
+                <p><span class="font-bold">1. PRIZNAJ:</span> Reci naglas: "U krizi sam. Ovo je laž."</p>
+                <p><span class="font-bold">2. POKRENI TELO:</span> Hladan tuš. 20 sklekova. Šokiraj sistem.</p>
+                <p><span class="font-bold">3. POZIV:</span> Ne ćuti. Pozovi svoju osobu od poverenja. Odmah.</p>
+                <p><span class="font-bold">4. KRIZNI PAKET:</span> Otvori svoju kutiju. Pročitaj pismo. Seti se ZAŠTO.</p>
+            </div>
+             <button data-close-modal class="mt-8 bg-red-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-red-700">Razumem. Zatvori.</button>
+        </div>
+    </div>
+
+    <div id="aiModal" class="modal-overlay fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 hidden opacity-0 z-50">
+        <div class="modal-content bg-white w-full max-w-2xl rounded-xl shadow-2xl p-6 transform scale-95">
+            <h2 id="aiModalTitle" class="text-2xl font-bold mb-4 text-center text-teal-800"></h2>
+            <div id="aiModalBody" class="space-y-4"></div>
+            <div class="flex justify-end mt-6">
+                <button data-close-modal class="bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-lg hover:bg-gray-400">Zatvori</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Basic App Navigation & Setup ---
+            const sidebarLinks = document.querySelectorAll('.sidebar-link');
+            const contentSections = document.querySelectorAll('.content-section');
+
+            sidebarLinks.forEach(link => {
+                link.addEventListener('click', e => {
+                    if (link.getAttribute('href') && link.getAttribute('href').endsWith('.html')) return;
+                    e.preventDefault();
+                    const targetId = link.getAttribute('href').substring(1);
+                    sidebarLinks.forEach(l => l.classList.remove('active'));
+                    link.classList.add('active');
+                    contentSections.forEach(section => {
+                        section.classList.toggle('active', section.id === targetId);
+                    });
+                });
+            });
+
+            // --- Modal Handling ---
+            const showModal = (modal) => {
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    modal.classList.remove('opacity-0');
+                    modal.querySelector('.modal-content').classList.remove('scale-95');
+                }, 10);
+            };
+            const hideModal = (modal) => {
+                modal.classList.add('opacity-0');
+                modal.querySelector('.modal-content').classList.add('scale-95');
+                setTimeout(() => modal.classList.add('hidden'), 300);
+            };
+            document.querySelectorAll('[data-close-modal]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const modal = btn.closest('.modal-overlay');
+                    if(modal) hideModal(modal);
+                });
+            });
+
+            // --- Gemini calls via Vercel serverless (no API key in browser) ---
+
+            const callGeminiAPI = async (prompt, isJson = false) => {
+                try {
+                    const r = await fetch('/api/gemini', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ prompt, responseMimeType: isJson ? 'application/json' : undefined })
+                    });
+                    if (!r.ok) throw new Error('API error: ' + r.status);
+                    const data = await r.json();
+                    if (data.candidates && data.candidates.length > 0) {
+                        const text = data.candidates[0].content.parts[0].text;
+                        return isJson ? JSON.parse(text) : text;
+                    }
+                    return null;
+                } catch (e) {
+                    console.error(e);
+                    return null;
+                }
+            };
+
+            const showLoadingInModal = (title) => {
+                const aiModal = document.getElementById('aiModal');
+                document.getElementById('aiModalTitle').textContent = title;
+                document.getElementById('aiModalBody').innerHTML = `
+                    <div class="flex flex-col items-center justify-center p-8">
+                        <div class="spinner"></div>
+                        <p class="mt-4 text-gray-600">AI razmišlja...</p>
+                    </div>`;
+                showModal(aiModal);
+            };
+
+            // --- Faza 1: Dnevni Plan ---
+            const checklistContainer = document.getElementById('checklist');
+            const defaultChecklistItems = [ "Ustao na prvi alarm (05:00)", "Popio vodu", "Čitao knjigu (30 min)", "Wim Hof disanje (30 min)", "Meditacija (30 min)", "Trening (60 min)", "Hladan tuš i doručak", "Nisam koristio telefon do 09:00" ];
+            
+            function renderChecklist(items) {
+                checklistContainer.innerHTML = '';
+                items.forEach((item, index) => {
+                    const id = `task-${index}`;
+                    const div = document.createElement('div');
+                    div.className = 'checklist-item';
+                    div.innerHTML = `
+                        <input type="checkbox" id="${id}" class="hidden">
+                        <label for="${id}" class="flex items-center cursor-pointer">
+                            <span class="w-6 h-6 mr-4 border-2 border-gray-300 rounded-md flex items-center justify-center transition">
+                                <svg class="w-4 h-4 text-white hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            </span>
+                            <span class="text-lg">${item}</span>
+                        </label>
+                    `;
+                    checklistContainer.appendChild(div);
+                });
+            }
+            renderChecklist(defaultChecklistItems);
+
+            document.getElementById('showPlanGeneratorBtn').addEventListener('click', () => {
+                const aiModal = document.getElementById('aiModal');
+                document.getElementById('aiModalTitle').textContent = '✨ Generiši Personalizovani Plan';
+                document.getElementById('aiModalBody').innerHTML = `
+                    <p class="mb-2">Opišite svoj najveći izazov danas u jednoj rečenici:</p>
+                    <input type="text" id="planChallengeInput" class="w-full p-2 border rounded-lg" placeholder="Npr. osećam se anksiozno i bezvoljno">
+                    <button id="generatePlanBtn" class="mt-4 w-full bg-teal-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-teal-700 transition">Generiši Plan</button>
+                `;
+                showModal(aiModal);
+
+                document.getElementById('generatePlanBtn').addEventListener('click', async () => {
+                    const challenge = document.getElementById('planChallengeInput').value;
+                    if (!challenge) { alert("Molimo unesite izazov."); return; }
+                    
+                    showLoadingInModal('Generisanje plana...');
+                    const prompt = `Korisnik se suočava sa izazovom: "${challenge}". Na osnovu ovoga, generiši listu od 5-7 konkretnih, akcionih stavki za "dnevni borbeni plan" za osobu u fazi oporavka. Ton treba da bude direktan i jasan. Vrati odgovor kao JSON niz stringova. Na primer: ["Hladan tuš odmah nakon buđenja.", "Pročitaj 10 stranica knjige.", "Šetaj 20 minuta bez telefona."]. Odgovori na srpskom jeziku.`;
+                    
+                    const newPlan = await callGeminiAPI(prompt, true);
+                    
+                    if (newPlan && Array.isArray(newPlan)) {
+                        renderChecklist(newPlan);
+                        hideModal(aiModal);
+                    } else {
+                        document.getElementById('aiModalBody').innerHTML += '<p class="text-red-500 mt-2">Došlo je do greške. Molimo pokušajte ponovo.</p>';
+                    }
+                });
+            });
+
+            // --- Faza 2: Chart & AI Analiza ---
+            const ctxEnergy = document.getElementById('energyChart').getContext('2d');
+            new Chart(ctxEnergy, {
+                type: 'bar',
+                data: { labels: ['Zahvalnost', 'Hidratacija', 'Priroda', 'Vežbanje', 'Spavanje', 'Poređenje', 'Društvene mreže', 'Alkohol/Droga', 'Negativan govor'], datasets: [{ label: 'Uticaj na Energiju', data: [10, 8, 9, 10, 9, -8, -7, -10, -9], backgroundColor: (c) => c.raw > 0 ? 'rgba(20, 184, 166, 0.6)' : 'rgba(220, 38, 38, 0.6)', borderColor: (c) => c.raw > 0 ? 'rgb(13, 148, 136)' : 'rgb(185, 28, 28)', borderWidth: 1 }] },
+                options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+
+            // Oura trend chart from landing page storage
+            // Export/Import Oura handlers
+            const exportBtn = document.getElementById('ouraExportBtn');
+            const importInput = document.getElementById('ouraImportInput');
+            if (exportBtn) exportBtn.addEventListener('click', () => {
+                const rows = JSON.parse(localStorage.getItem('zr-oura') || '[]');
+                const blob = new Blob([JSON.stringify(rows, null, 2)], {type:'application/json'});
+                const url = URL.createObjectURL(blob); const a = document.createElement('a');
+                a.href = url; a.download = 'oura-data.json'; a.click(); URL.revokeObjectURL(url);
+            });
+            if (importInput) importInput.addEventListener('change', async (e) => {
+                const file = e.target.files[0]; if (!file) return;
+                const text = await file.text();
+                try { const rows = JSON.parse(text); if (Array.isArray(rows)) { localStorage.setItem('zr-oura', JSON.stringify(rows)); alert('Uvezeno. Osveži graf.'); location.reload(); } else { alert('Nevažeći format.'); } }
+                catch { alert('Greška pri čitanju JSON-a.'); }
+            });
+
+            try {
+                const ctxOura = document.getElementById('ouraTrend').getContext('2d');
+                const rows = JSON.parse(localStorage.getItem('zr-oura') || '[]');
+                if (rows.length) {
+                    const labels = rows.map(r => r.date || '').slice(-7);
+                    const readiness = rows.map(r => Number(r.Readiness)||null).slice(-7);
+                    const sleep = rows.map(r => Number(r.Sleep)||null).slice(-7);
+                    const steps = rows.map(r => Number(r.Koraci)||null).slice(-7);
+                    new Chart(ctxOura, {
+                        type: 'line',
+                        data: {
+                            labels,
+                            datasets: [
+                                { label: 'Readiness', data: readiness, borderWidth: 2 },
+                                { label: 'Sleep', data: sleep, borderWidth: 2 },
+                                { label: 'Koraci', data: steps, borderWidth: 2, yAxisID: 'y1' }
+                            ]
+                        },
+                        options: {
+                            maintainAspectRatio: false,
+                            interaction: { mode: 'index', intersect: false },
+                            scales: {
+                                y: { beginAtZero: false, title: { display: true, text: 'Score' } },
+                                y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Koraci' } }
+                            }
+                        }
+                    });
+                } else {
+                    const box = document.getElementById('ouraTrend').parentElement;
+                    const p = document.createElement('p');
+                    p.className = 'text-sm text-gray-500 mt-2';
+                    p.textContent = 'Nema Oura unosa još. Dodaj na landing strani (Oura – dnevni rezime).';
+                    box.appendChild(p);
+                }
+            } catch (e) { console.warn('Oura chart error', e); }
+
+            document.getElementById('analyzeDayBtn').addEventListener('click', async () => {
+                const journalText = document.getElementById('dayJournalInput').value;
+                if (!journalText || journalText.length < 20) { alert("Molimo unesite detaljniji opis dana."); return; }
+
+                showLoadingInModal('AI Analiza Dana');
+                const prompt = `Ti si empatičan, ali direktan life coach. Analiziraj sledeći dnevnik korisnika iz Srbije koji je u procesu oporavka. Identifikuj 3-4 "Davaoca Energije" i 3-4 "Kradljivca Energije" iz teksta. Za svaku stavku daj kratko objašnjenje. Odgovori na srpskom. Vrati rezultat kao JSON objekat sa dva ključa: "davaoci" i "kradljivci". Svaki ključ treba da sadrži niz objekata sa poljima "aktivnost" i "objasnjenje". Dnevnik: "${journalText}"`;
+
+                const analysis = await callGeminiAPI(prompt, true);
+                if (analysis && analysis.davaoci && analysis.kradljivci) {
+                    let htmlResult = `<div class="grid grid-cols-1 md:grid-cols-2 gap-6">`;
+                    htmlResult += `<div><h4 class="font-bold text-lg text-green-700 mb-2">Davaoci Energije</h4><ul class="list-disc pl-5 space-y-2">`;
+                    analysis.davaoci.forEach(item => {
+                        htmlResult += `<li><strong>${item.aktivnost}:</strong> ${item.objasnjenje}</li>`;
+                    });
+                    htmlResult += `</ul></div>`;
+                    
+                    htmlResult += `<div><h4 class="font-bold text-lg text-red-700 mb-2">Kradljivci Energije</h4><ul class="list-disc pl-5 space-y-2">`;
+                    analysis.kradljivci.forEach(item => {
+                        htmlResult += `<li><strong>${item.aktivnost}:</strong> ${item.objasnjenje}</li>`;
+                    });
+                    htmlResult += `</ul></div></div>`;
+
+                    document.getElementById('aiModalBody').innerHTML = htmlResult;
+                } else {
+                     document.getElementById('aiModalBody').innerHTML = '<p class="text-red-500 text-center">Došlo je do greške pri analizi. Molimo pokušajte ponovo sa drugačijim unosom.</p>';
+                }
+            });
+
+            // --- Faza 3: IKIGAI ---
+            const ikigaiCanvas = document.getElementById('ikigaiCanvas');
+            const ikigaiContainer = document.getElementById('ikigaiContainer');
+            const ikigaiTitle = document.getElementById('ikigaiTitle');
+            const ikigaiDescription = document.getElementById('ikigaiDescription');
+            const ctxIkigai = ikigaiCanvas.getContext('2d');
+            const ikigaiData = { passion: { title: "STRAST", description: "Ovde se spajaju ono što volite i ono u čemu ste dobri." }, mission: { title: "MISIJA", description: "Kada spojite ono što volite sa onim što je svetu potrebno." }, profession: { title: "PROFESIJA", description: "Presek onoga u čemu ste dobri i onoga za šta možete biti plaćeni." }, vocation: { title: "POZIV", description: "Kada ono što je svetu potrebno može da vam bude i izvor prihoda." }, ikigai: { title: "IKIGAI", description: "U centru svega, gde se spajaju strast, misija, profesija i poziv." }, default: { title: "IKIGAI", description: "Pređite mišem preko preseka krugova da biste otkrili značenje." } };
+            let circles = [];
+            function drawIkigai() { const size = ikigaiContainer.clientWidth; ikigaiCanvas.width = size; ikigaiCanvas.height = size; ctxIkigai.clearRect(0, 0, size, size); const center = size / 2; const radius = size / 4; const offset = radius / 1.5; circles = [ { x: center, y: center - offset, color: 'rgba(239, 68, 68, 0.5)', label: 'Šta volite' }, { x: center + offset, y: center, color: 'rgba(59, 130, 246, 0.5)', label: 'U čemu ste dobri' }, { x: center, y: center + offset, color: 'rgba(34, 197, 94, 0.5)', label: 'Šta je svetu potrebno' }, { x: center - offset, y: center, color: 'rgba(249, 115, 22, 0.5)', label: 'Za šta ste plaćeni' } ]; circles.forEach(circle => { ctxIkigai.beginPath(); ctxIkigai.arc(circle.x, circle.y, radius, 0, 2 * Math.PI); ctxIkigai.fillStyle = circle.color; ctxIkigai.fill(); }); let scaleFactor = size / 500; ctxIkigai.fillStyle = '#382E1E'; ctxIkigai.font = `bold ${14 * scaleFactor}px Inter`; ctxIkigai.textAlign = 'center'; ctxIkigai.textBaseline = 'middle'; ctxIkigai.fillText(circles[0].label, circles[0].x, circles[0].y - radius - 15 * scaleFactor); ctxIkigai.fillText(circles[1].label, circles[1].x + radius + 35 * scaleFactor, circles[1].y); ctxIkigai.fillText(circles[2].label, circles[2].x, circles[2].y + radius + 15 * scaleFactor); ctxIkigai.fillText(circles[3].label, circles[3].x - radius - 35 * scaleFactor, circles[3].y); }
+            function getIntersection(p, event) { const rect = ikigaiCanvas.getBoundingClientRect(); const x = event.clientX - rect.left; const y = event.clientY - rect.top; const inCircle = (px, py, r) => Math.sqrt((x - px)**2 + (y - py)**2) < r; const c = circles; if (!c.length) return 'default'; const r = ikigaiCanvas.width / 4; const inTop = inCircle(c[0].x, c[0].y, r); const inRight = inCircle(c[1].x, c[1].y, r); const inBottom = inCircle(c[2].x, c[2].y, r); const inLeft = inCircle(c[3].x, c[3].y, r); if (inTop && inRight && inBottom && inLeft) return 'ikigai'; if (inTop && inRight) return 'passion'; if (inTop && inBottom) return 'mission'; if (inBottom && inLeft) return 'vocation'; if (inRight && inLeft) return 'profession'; return 'default'; }
+            ikigaiCanvas.addEventListener('mousemove', (e) => { const intersection = getIntersection(circles, e); const data = ikigaiData[intersection]; ikigaiTitle.textContent = data.title; ikigaiDescription.textContent = data.description; });
+            ikigaiCanvas.addEventListener('mouseleave', () => { const data = ikigaiData['default']; ikigaiTitle.textContent = data.title; ikigaiDescription.textContent = data.description; });
+            window.addEventListener('resize', drawIkigai);
+            drawIkigai();
+
+            document.getElementById('findIkigaiBtn').addEventListener('click', async () => {
+                const loves = document.getElementById('ikigaiLoves').value;
+                const goodAt = document.getElementById('ikigaiGoodAt').value;
+                const worldNeeds = document.getElementById('ikigaiWorldNeeds').value;
+                const paidFor = document.getElementById('ikigaiPaidFor').value;
+                const resultsContainer = document.getElementById('ikigaiResults');
+
+                if (!loves || !goodAt || !worldNeeds || !paidFor) {
+                    alert("Molimo popunite sva četiri polja za analizu.");
+                    return;
+                }
+
+                resultsContainer.classList.remove('hidden');
+                resultsContainer.innerHTML = `<div class="flex justify-center"><div class="spinner"></div></div>`;
+                
+                const prompt = `Korisnik iz Srbije istražuje svoj IKIGAI. Ulazni podaci su: Šta voli: "${loves}". U čemu je dobar: "${goodAt}". Šta je svetu potrebno: "${worldNeeds}". Za šta može biti plaćen: "${paidFor}". Na osnovu ovoga, generiši po 2-3 konkretne ideje za svaku od sledećih kategorija: Strast, Misija, Profesija, Poziv. Na kraju, predloži 2 moguće IKIGAI putanje koje sintetišu sve elemente. Odgovori na srpskom. Vrati kao JSON objekat sa ključevima: "strast", "misija", "profesija", "poziv", "ikigai", gde je svaki ključ niz stringova.`;
+                const ikigaiIdeas = await callGeminiAPI(prompt, true);
+
+                if (ikigaiIdeas) {
+                    let html = `<div class="space-y-4">`;
+                    const sections = { strast: "Strast", misija: "Misija", profesija: "Profesija", poziv: "Poziv", ikigai: "Mogući IKIGAI" };
+                    for (const key in sections) {
+                        if (ikigaiIdeas[key]) {
+                            html += `<div><h4 class="font-bold text-lg text-teal-800">${sections[key]}</h4><ul class="list-disc pl-5">`;
+                            ikigaiIdeas[key].forEach(idea => { html += `<li>${idea}</li>`; });
+                            html += `</ul></div>`;
+                        }
+                    }
+                    html += `</div>`;
+                    resultsContainer.innerHTML = html;
+                } else {
+                    resultsContainer.innerHTML = `<p class="text-red-500 text-center">Došlo je do greške. Molimo pokušajte ponovo.</p>`;
+                }
+            });
+
+            // --- SOS & Quiz Modals ---
+            document.getElementById('sosBtn').addEventListener('click', () => showModal(document.getElementById('sosModal')));
+            document.getElementById('startQuizBtn').addEventListener('click', () => {
+                currentQuestionIndex = 0;
+                loadQuestion();
+                showModal(document.getElementById('quizModal'));
+            });
+            const quizData = { "questions": [ { "question": "Alarm zvoni u 05:00. Koja je tvoja prva, automatska radnja?", "hint": "Prvih 20 minuta dana često diktiraju sledećih 20 sati. Šta tvoj automatizam govori o tebi?", "answerOptions": [ { "text": "Odlažem alarm bar dva puta, jer 'još samo 5 minuta'.", "rationale": "Ovo ukazuje na otpor prema započinjanju dana i borbu između namere i trenutne udobnosti.", "isCorrect": false }, { "text": "Odmah uzimam telefon da proverim poruke i društvene mreže.", "rationale": "Ovo signalizira da spoljni svet i tuđi prioriteti upravljaju tvojim prvim mislima i energijom.", "isCorrect": false }, { "text": "Ustajem, ali se osećam potpuno preplavljeno i ne znam odakle da počnem.", "rationale": "Ovo sugeriše nedostatak jasne strukture, što dovodi do mentalnog zamora pre nego što je dan i počeo.", "isCorrect": false }, { "text": "Ustajem, popijem vodu i započinjem unapred definisanu jutarnju rutinu.", "rationale": "Ovo pokazuje disciplinu i svesnu odluku da preuzmeš kontrolu nad svojim danom od prvog trenutka.", "isCorrect": true } ] }, { "question": "Pojavljuje se iznenadna i jaka želja (kriza). Koji je tvoj prvi instinkt?", "hint": "Tvoja prva reakcija na unutrašnji pritisak otkriva tvoj trenutni 'operativni sistem'.", "answerOptions": [ { "text": "Pokušavam da se borim sa mišlju, da je 'racionalno' oteram.", "rationale": "Ovo često pojačava unutrašnji konflikt, jer se boriš sa mozgom koji je u tom trenutku 'hakovan'.", "isCorrect": false }, { "text": "Kažem sebi 'samo ovaj put, od sutra neću'.", "rationale": "Ovo je klasična laž koju zavisnost koristi da održi kontrolu, pretvarajući trenutni poraz u lažno obećanje.", "isCorrect": false }, { "text": "Odmah primenjujem unapred spremljen SOS protokol (fizička aktivnost, poziv).", "rationale": "Ovo pokazuje razumevanje da se kriza ne pobeđuje razmišljanjem, već akcijom po unapred utvrđenom planu.", "isCorrect": true }, { "text": "Povlačim se u sebe i nikome ne govorim šta se dešava.", "rationale": "Izolacija je saveznik zavisnosti; ona raste u tišini i tajnosti.", "isCorrect": false } ] } ] };
+            let currentQuestionIndex = 0;
+            const quizQuestionEl = document.getElementById('quizQuestion');
+            const quizAnswersEl = document.getElementById('quizAnswers');
+            const quizRationaleEl = document.getElementById('quizRationale');
+            const quizHintEl = document.getElementById('quizHint');
+            const nextQuestionBtn = document.getElementById('nextQuestionBtn');
+            function loadQuestion() { quizRationaleEl.classList.add('hidden'); nextQuestionBtn.classList.add('hidden'); quizAnswersEl.innerHTML = ''; if (currentQuestionIndex >= quizData.questions.length) { quizQuestionEl.textContent = 'Dijagnostika završena.'; quizHintEl.textContent = 'Hvala na iskrenosti. Sada imate jasniju sliku.'; return; } const q = quizData.questions[currentQuestionIndex]; quizQuestionEl.textContent = q.question; quizHintEl.textContent = `Hint: ${q.hint}`; q.answerOptions.forEach(opt => { const btn = document.createElement('button'); btn.textContent = opt.text; btn.className = 'p-4 border-2 rounded-lg text-left hover:bg-gray-100 transition'; btn.onclick = () => selectAnswer(opt, btn); quizAnswersEl.appendChild(btn); }); }
+            function selectAnswer(option, button) { quizRationaleEl.innerHTML = option.rationale; quizRationaleEl.classList.remove('hidden'); Array.from(quizAnswersEl.children).forEach(btn => { btn.disabled = true; btn.classList.add('opacity-50'); }); button.classList.remove('opacity-50'); button.classList.add(option.isCorrect ? 'bg-green-100' : 'bg-red-100', option.isCorrect ? 'border-green-500' : 'border-red-500'); if (currentQuestionIndex < quizData.questions.length - 1) { nextQuestionBtn.classList.remove('hidden'); } else { nextQuestionBtn.textContent = "Završi Kviz"; nextQuestionBtn.classList.remove('hidden'); } }
+            nextQuestionBtn.addEventListener('click', () => { currentQuestionIndex++; if (currentQuestionIndex >= quizData.questions.length) { const m=document.getElementById('quizModal'); if(m) hideModal(m); } else { loadQuestion(); } });
+        });
+    </script>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script>
+fetch('/api/track', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ key: 'stats:protokol:views' }) }).catch(()=>{});
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="sr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zoki Reset – Admin</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <style>
+    :root{
+      --bg:#0b0b0d; --muted:#121216; --card:#0f0f13; --text:#e8e8ee; --sub:#b2b2bb; --brand:#7c3aed;
+      --stroke:#1c1c22;
+    }
+    body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,Inter,Arial}
+    .container{max-width:1100px;margin:0 auto;padding:24px}
+    .card{background:var(--card);border:1px solid var(--stroke);border-radius:16px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+    .grid{display:grid;gap:16px}
+    .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .input,.btn{width:100%;padding:12px;border-radius:12px;border:1px solid var(--stroke);background:var(--muted);color:var(--text)}
+    .btn{cursor:pointer}
+    .pill{font-size:12px;border:1px solid var(--stroke);border-radius:999px;padding:4px 8px;background:var(--muted);display:inline-flex;gap:6px;align-items:center}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:8px;border-bottom:1px solid var(--stroke);text-align:left}
+    .fade-in{animation:fade .3s ease-out}
+    @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  </style>
+</head>
+<body>
+  <main class="container grid">
+    <h1>Admin</h1>
+    <section class="card">
+      <h2>Pristup</h2>
+      <div class="grid grid-2">
+        <input id="pin" class="input" placeholder="PIN">
+        <button id="login" class="btn">Prijavi se</button>
+      </div>
+      <small id="loginStatus" class="pill">Unesi PIN i klikni.</small>
+    </section>
+
+    <section id="stats" class="card fade-in" style="display:none">
+      <h2>Statistika</h2>
+      <div class="grid grid-2">
+        <div class="pill">Index pregledi: <strong id="vIndex">–</strong></div>
+        <div class="pill">Protokol pregledi: <strong id="vProtokol">–</strong></div>
+        <div class="pill">Kontakt poslat: <strong id="vContact">–</strong></div>
+      </div>
+    </section>
+
+    <section id="contacts" class="card fade-in" style="display:none">
+      <h2>Kontakti</h2>
+      <div class="grid grid-2">
+        <input id="limit" class="input" value="25">
+        <button id="load" class="btn">Učitaj</button>
+      </div>
+      <div id="list"></div>
+    </section>
+  </main>
+
+  <script>
+    const qs = s => document.querySelector(s);
+    let PIN = sessionStorage.getItem('ADMIN_PIN') || '';
+
+    const setVisible = (id, show) => { const el = document.getElementById(id); if(!el) return; el.style.display = show ? '' : 'none'; };
+
+    async function authFetch(url, body) {
+      const r = await fetch(url, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ pin: PIN, ...(body||{}) })
+      });
+      if (r.status === 401) throw new Error('Unauthorized');
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || 'Error');
+      return data;
+    }
+
+    async function loadStats() {
+      const data = await authFetch('/api/admin-stats', {});
+      qs('#vIndex').textContent = data.stats['stats:index:views']||0;
+      qs('#vProtokol').textContent = data.stats['stats:protokol:views']||0;
+      qs('#vContact').textContent = data.stats['stats:contact:submit']||0;
+    }
+
+    async function loadContacts() {
+      const limit = Number(qs('#limit').value)||25;
+      const data = await authFetch('/api/admin-contacts', { limit });
+      const list = qs('#list'); list.innerHTML='';
+      const tbl = document.createElement('table');
+      tbl.innerHTML = '<thead><tr><th>Vreme</th><th>Ime</th><th>Email</th><th>Tema</th><th>Poruka</th></tr></thead>';
+      const tb = document.createElement('tbody');
+      (data.items||[]).forEach(item => {
+        const tr = document.createElement('tr');
+        const date = item.ts ? new Date(item.ts).toLocaleString() : '-';
+        tr.innerHTML = `<td>${date}</td><td>${(item.name||'')}</td><td>${(item.email||'')}</td><td>${(item.subject||'')}</td><td>${(item.message||'').replace(/</g,'&lt;')}</td>`;
+        tb.appendChild(tr);
+      });
+      tbl.appendChild(tb);
+      list.appendChild(tbl);
+    }
+
+    qs('#login').addEventListener('click', async () => {
+      PIN = qs('#pin').value.trim();
+      try {
+        await loadStats();
+        sessionStorage.setItem('ADMIN_PIN', PIN);
+        setVisible('stats', true);
+        setVisible('contacts', true);
+        qs('#loginStatus').textContent = 'OK';
+      } catch (e) {
+        qs('#loginStatus').textContent = 'PIN netačan ili admin nije podešen.';
+      }
+    });
+    qs('#load').addEventListener('click', loadContacts);
+  </script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="sr" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Zoki Reset</title>
+  <meta name="description" content="Zoki Reset – brutalno iskren plan za povratak u život: san, disciplina, fokus.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <meta property="og:title" content="Zoki Reset" />
+  <meta property="og:description" content="Brutalno iskreno. Korak po korak. Bez izgovora." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://example.com" />
+  <meta property="og:image" content="assets/og-cover.png" />
+  <style>
+    :root{
+      --bg:#0b0b0d; --muted:#121216; --card:#0f0f13; --text:#e8e8ee; --sub:#b2b2bb; --brand:#7c3aed;
+      --ok:#22c55e; --warn:#f59e0b; --danger:#ef4444; --stroke:#1c1c22; --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+    @media (prefers-color-scheme: light){
+      :root{ --bg:#f7f7fb; --muted:#f0f0f6; --card:#ffffff; --text:#0b0b0d; --sub:#34343c; --stroke:#e8e8ee; }
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif}
+    a{color:inherit;text-decoration:none}
+    .container{max-width:1100px;margin:0 auto;padding:24px}
+    header{position:sticky;top:0;background:linear-gradient(to bottom,var(--bg),rgba(11,11,13,.6));backdrop-filter:blur(8px);border-bottom:1px solid var(--stroke);z-index:20}
+    .nav{display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:700}
+    .brand img{width:28px;height:28px}
+    .navlinks{display:flex;gap:12px;flex-wrap:wrap}
+    .chip{padding:8px 12px;border:1px solid var(--stroke);border-radius:999px;background:var(--muted)}
+    .primary{background:var(--brand);border-color:var(--brand);color:white;box-shadow:var(--shadow)}
+    .hero{padding:64px 0;display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center}
+    .hero h1{font-size:42px;line-height:1.1;margin:0 0 12px}
+    .tag{color:var(--sub);margin-bottom:16px}
+    .card{background:var(--card);border:1px solid var(--stroke);border-radius:16px;padding:18px}
+    .grid{display:grid;gap:16px}
+    .grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    @media (max-width:900px){
+      .hero{grid-template-columns:1fr}
+      .grid-3{grid-template-columns:1fr}
+      .grid-2{grid-template-columns:1fr}
+    }
+    h2{font-size:24px;margin:0 0 12px}
+    .muted{color:var(--sub)}
+    .kpi{display:flex;align-items:center;justify-content:space-between;border:1px dashed var(--stroke);padding:12px;border-radius:12px}
+    .list{display:flex;flex-direction:column;gap:10px}
+    .list li{display:flex;gap:10px;align-items:flex-start}
+    .checkbox{inline-size:18px;block-size:18px;border-radius:6px;border:2px solid var(--stroke);display:inline-grid;place-items:center;cursor:pointer}
+    .checkbox[data-checked='true']{background:var(--ok);border-color:var(--ok)}
+    .footer{padding:36px 0;color:var(--sub);text-align:center}
+    .pill{font-size:12px;border:1px solid var(--stroke);border-radius:999px;padding:4px 8px;background:var(--muted);display:inline-flex;align-items:center;gap:6px}
+    .input, .btn{width:100%;padding:12px;border-radius:12px;border:1px solid var(--stroke);background:var(--muted);color:var(--text);}
+    .btn.primary{cursor:pointer}
+    form.grid{gap:12px}
+    .success{color:var(--ok)}
+    .warning{color:var(--warn)}
+    .chip{transition:transform .12s ease, box-shadow .12s ease}
+    .chip:hover{transform:translateY(-1px); box-shadow:0 8px 20px rgba(0,0,0,.25)}
+    .btn{transition:transform .12s ease, box-shadow .12s ease}
+    .btn:hover{transform:translateY(-1px); box-shadow:0 10px 24px rgba(0,0,0,.28)}
+    .saving{opacity:.6}
+  </style>
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <div class="brand">
+      <img src="assets/logo.svg" alt="Z">
+      <span id="siteTitle">Zoki Reset</span>
+    </div>
+    <nav class="navlinks">
+      <a class="chip" href="#about">O meni</a>
+      <a class="chip" href="#plan">Plan</a>
+      <a class="chip" href="#oura">Oura</a>
+      <a class="chip" href="#journal">Dnevnik</a>
+      <a class="chip" href="protokol.html">Interaktivni Protokol</a>
+      <a class="chip primary" href="#contact">Kontakt</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero card">
+    <div>
+      <div class="pill" id="tagline">Brutalno iskreno. Korak po korak. Bez izgovora.</div>
+      <h1>Zoki Reset</h1>
+      <p class="muted">Tell it like it is: nema magije, ima navike. Ako hoćeš rezultate – radi što piše.</p>
+      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+        <a class="chip primary" href="#plan" id="ctaPrimary">Kreni danas</a>
+        <a class="chip" href="#checklist">Dnevna check lista</a>
+      </div>
+    </div>
+    <div class="grid grid-2">
+      <div class="card">
+        <h2>Brzi KPI</h2>
+        <div class="kpi"><span>Readiness</span><strong id="kpi-readiness">–</strong></div>
+        <div class="kpi"><span>Sleep</span><strong id="kpi-sleep">–</strong></div>
+        <div class="kpi"><span>Koraci</span><strong id="kpi-steps">–</strong></div>
+        <small class="muted">Ručno upisuješ dole u Oura rezime – čuvamo lokalno (u tvom browseru).</small>
+      </div>
+      <div class="card">
+        <h2>Check lista</h2>
+        <ul class="list" id="checklist"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="card">
+    <h2>O meni</h2>
+    <p id="aboutBody">...</p>
+  </section>
+
+  <section id="plan" class="card">
+    <h2>Clean Reset – okvir</h2>
+    <ul class="list" id="planList"></ul>
+  </section>
+
+  <section id="oura" class="card">
+    <h2>Oura – dnevni rezime</h2>
+    <p class="muted">Prati trend, ne jedan loš dan.</p>
+    <form id="ouraForm" class="grid grid-2">
+      <input class="input" name="Readiness" placeholder="Readiness (npr. 68)" />
+      <input class="input" name="Sleep" placeholder="Sleep score (npr. 50)" />
+      <input class="input" name="Koraci" placeholder="Koraci (npr. 8500)" />
+      <input class="input" name="Osećaj (1–10)" placeholder="Osećaj (1–10)" />
+      <button type="submit" class="btn primary">Sačuvaj današnje</button>
+      <div id="ouraStatus" class="muted"></div>
+    </form>
+    <div class="card" style="margin-top:12px">
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px">
+        <button id="ouraExportIndex" class="chip">Izvezi Oura (JSON)</button>
+        <label class="chip" style="cursor:pointer">Uvezi Oura (JSON)
+          <input id="ouraImportIndex" type="file" accept="application/json" style="display:none">
+        </label>
+      </div>
+      <h3>Poslednjih 7 dana</h3>
+      <div id="ouraTable" class="muted"></div>
+    </div>
+  </section>
+
+  <section id="journal" class="card">
+    <h2>Dnevnik</h2>
+    <textarea id="journalText" class="input" rows="6" placeholder="Šta sam juče radio..."></textarea>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px">
+      <button id="saveJournal" class="btn primary">Sačuvaj unos</button>
+      <button id="exportJournal" class="btn">Izvezi (JSON)</button>
+      <button id="exportJournalPDF" class="btn">Izvezi kao PDF</button>
+      <label class="btn" style="cursor:pointer">Uvezi Oura (CSV)
+        <input id="ouraCsvInput" type="file" accept=".csv,text/csv" style="display:none">
+      </label>
+    </div>
+    <small class="muted">Sve se čuva lokalno u tvom browseru (možeš izvesti pa podeliti sa mnom).</small>
+  </section>
+
+  
+  <section id="contact" class="card">
+    <h2>Kontakt</h2>
+    <p class="muted">Pošalji poruku — odgovor je konkretan plan, bez šećerenja.</p>
+    <form id="contactForm" class="grid grid-2">
+      <input class="input" name="name" placeholder="Ime" required />
+      <input class="input" name="email" type="email" placeholder="Email" required />
+      <input class="input" name="subject" placeholder="Tema (opciono)" />
+      <textarea class="input" name="message" rows="5" placeholder="Poruka" required></textarea>
+      <input type="text" name="company" style="display:none" tabindex="-1" autocomplete="off" />
+      <button type="submit" class="btn primary">Pošalji</button>
+      <div id="contactStatus" class="muted"></div>
+    </form>
+  </section>
+
+</main>
+
+<footer class="footer">
+  © <span id="year"></span> Zoki Reset – minimalizam & disciplina.
+</footer>
+
+<script src="content.json" type="application/json" id="site-content"></script>
+<script src="script.js"></script>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+</body>
+</html>

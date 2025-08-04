@@ -1,0 +1,52 @@
+{
+  "siteTitle": "Zoki Reset",
+  "tagline": "Brutalno iskreno. Korak po korak. Bez izgovora.",
+  "ctaPrimary": "Kreni danas",
+  "nav": [
+    "Početna",
+    "O meni",
+    "Plan",
+    "Oura",
+    "Dnevnik",
+    "Kontakt"
+  ],
+  "about": {
+    "title": "Ko sam ja",
+    "body": "Zoran (Zoki). U tranziciji iz haosa u sistem. Fokus: san, disciplina, čist život i realni rezultati. Ništa 'motivaciono' – samo konkretno."
+  },
+  "plan": {
+    "title": "Clean Reset – okvir",
+    "items": [
+      "Faza 1: 3 dana detoks – reset stimulansa, voda, šetnja, minimalni input.",
+      "Faza 2: 7 dana priprema – rutina sna, lagan trening, realna ishrana bez drame.",
+      "Faza 3: 15 dana čišćenje – dubinski rad: navike, okruženje, dnevne refleksije."
+    ]
+  },
+  "oura": {
+    "title": "Oura – dnevni rezime",
+    "subtitle": "Upiši score i osećaj. Prati trend, ne jedan loš dan.",
+    "fields": [
+      "Readiness",
+      "Sleep",
+      "Koraci",
+      "Osećaj (1–10)"
+    ]
+  },
+  "journal": {
+    "title": "Dnevnik",
+    "prompt": "Šta sam juče radio? Kako sam se osećao? Šta sam postigao? Na čemu sam zahvalan?",
+    "cta": "Sačuvaj unos"
+  },
+  "contact": {
+    "title": "Kontakt",
+    "email": "you@example.com",
+    "note": "Zameni email gore u content.json fajlu."
+  },
+  "checklist": [
+    "Lepljenje trake za usta pre spavanja",
+    "Magnezijum 1–2h pre sna",
+    "Bez ekrana 60 min pre sna",
+    "Jutarnje sunce 5–10 min",
+    "20–30 min šetnje tokom dana"
+  ]
+}
